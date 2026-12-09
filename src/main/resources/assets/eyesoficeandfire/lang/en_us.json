@@ -26,6 +26,7 @@
   "eyesoficeandfire.direction.west": "west",
   "eyesoficeandfire.direction.northwest": "northwest",
   "eyesoficeandfire.configuration.title": "Eyes of Ice and Fire Configuration",
+  "eyesoficeandfire.configuration.invalid_value": "Enter valid values for all settings.",
   "eyesoficeandfire.configuration.minimum_dragon_stage": "Minimum Dragon Stage",
   "eyesoficeandfire.configuration.minimum_dragon_stage.value": "Stage %s",
   "eyesoficeandfire.configuration.minimum_dragon_stage.description": "Only locate dragons at this stage or higher.",

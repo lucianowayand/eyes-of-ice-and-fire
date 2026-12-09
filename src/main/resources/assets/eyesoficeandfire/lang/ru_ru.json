@@ -26,6 +26,7 @@
   "eyesoficeandfire.direction.west": "на западе",
   "eyesoficeandfire.direction.northwest": "на северо-западе",
   "eyesoficeandfire.configuration.title": "Настройки Eyes of Ice and Fire",
+  "eyesoficeandfire.configuration.invalid_value": "Введите допустимые значения для всех параметров.",
   "eyesoficeandfire.configuration.minimum_dragon_stage": "Минимальная стадия дракона",
   "eyesoficeandfire.configuration.minimum_dragon_stage.value": "Стадия %s",
   "eyesoficeandfire.configuration.minimum_dragon_stage.description": "Искать только драконов этой стадии и старше.",

@@ -11,6 +11,8 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
 import java.util.List;
@@ -37,7 +39,7 @@ public final class NestCommands {
                 )
                 .executes(context -> showNearbyHomesAt(
                     context.getSource(),
-                    BlockPos.containing(context.getSource().getPosition()),
+                    new BlockPos(context.getSource().getPosition()),
                     IntegerArgumentType.getInteger(context, "radius")
                 ))));
 
@@ -62,20 +64,20 @@ public final class NestCommands {
     }
 
     private static int showNearbyHomes(CommandSourceStack source, int radius) {
-        return showNearbyHomesAt(source, BlockPos.containing(source.getPosition()), radius);
+        return showNearbyHomesAt(source, new BlockPos(source.getPosition()), radius);
     }
 
     static int showNearbyHomesAt(CommandSourceStack source, BlockPos origin, int radius) {
         List<KnownDragonHomes.KnownHome> homes = KnownDragonHomes.get(source.getLevel())
             .findNearby(origin, radius);
         if (homes.isEmpty()) {
-            source.sendFailure(Component.translatable("command.eyesoficeandfire.nests.none", radius));
+            source.sendFailure(new TranslatableComponent("command.eyesoficeandfire.nests.none", radius));
             return 0;
         }
 
         int displayedCount = Math.min(homes.size(), MAXIMUM_DISPLAYED_HOMES);
         source.sendSuccess(
-            () -> Component.translatable(
+            new TranslatableComponent(
                 "command.eyesoficeandfire.nests.header",
                 homes.size(),
                 radius,
@@ -88,9 +90,9 @@ public final class NestCommands {
             KnownDragonHomes.KnownHome home = homes.get(i);
             BlockPos position = home.position();
             source.sendSuccess(
-                () -> Component.translatable(
+                new TranslatableComponent(
                     "command.eyesoficeandfire.nests.entry",
-                    Component.literal(home.dragonType()),
+                    new TextComponent(home.dragonType()),
                     clickableCoordinates(position),
                     Math.round(Math.sqrt(home.distanceSquared()))
                 ),
@@ -116,13 +118,13 @@ public final class NestCommands {
             position.getY(),
             position.getZ()
         );
-        return Component.literal(coordinates).withStyle(style -> style
+        return new TextComponent(coordinates).withStyle(style -> style
             .withColor(ChatFormatting.AQUA)
             .withUnderlined(true)
             .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, teleportCommand))
             .withHoverEvent(new HoverEvent(
                 HoverEvent.Action.SHOW_TEXT,
-                Component.translatable("command.eyesoficeandfire.nests.teleport")
+                new TranslatableComponent("command.eyesoficeandfire.nests.teleport")
             )));
     }
 }

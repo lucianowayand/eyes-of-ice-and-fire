@@ -5,7 +5,7 @@ import com.github.alexthe666.iceandfire.entity.util.DragonUtils;
 import io.github.lucianowayand.eyesoficeandfire.EyesOfIceAndFireConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -32,7 +32,7 @@ public final class NestChunkScanner {
     public static int start(CommandSourceStack source, int radius) {
         int configuredMaximumRadius = EyesOfIceAndFireConfig.NEST_SCAN_MAX_RADIUS.get();
         if (radius > configuredMaximumRadius) {
-            source.sendFailure(Component.translatable(
+            source.sendFailure(new TranslatableComponent(
                 "command.eyesoficeandfire.nests.scan.radius_exceeds_config",
                 configuredMaximumRadius
             ));
@@ -41,16 +41,16 @@ public final class NestChunkScanner {
 
         ServerLevel level = source.getLevel();
         if (ACTIVE_SCANS.containsKey(level)) {
-            source.sendFailure(Component.translatable("command.eyesoficeandfire.nests.scan.already_running"));
+            source.sendFailure(new TranslatableComponent("command.eyesoficeandfire.nests.scan.already_running"));
             return 0;
         }
 
-        BlockPos origin = BlockPos.containing(source.getPosition());
+        BlockPos origin = new BlockPos(source.getPosition());
         List<ChunkPos> chunks = chunksInRadius(origin, radius);
         Scan scan = new Scan(source, origin, radius, chunks);
         ACTIVE_SCANS.put(level, scan);
         source.sendSuccess(
-            () -> Component.translatable(
+            new TranslatableComponent(
                 "command.eyesoficeandfire.nests.scan.started",
                 chunks.size(),
                 radius
@@ -63,11 +63,11 @@ public final class NestChunkScanner {
     public static int cancel(CommandSourceStack source) {
         Scan scan = ACTIVE_SCANS.remove(source.getLevel());
         if (scan == null) {
-            source.sendFailure(Component.translatable("command.eyesoficeandfire.nests.scan.not_running"));
+            source.sendFailure(new TranslatableComponent("command.eyesoficeandfire.nests.scan.not_running"));
             return 0;
         }
         source.sendSuccess(
-            () -> Component.translatable(
+            new TranslatableComponent(
                 "command.eyesoficeandfire.nests.scan.cancelled",
                 scan.processedChunks,
                 scan.chunks.size()
@@ -100,7 +100,7 @@ public final class NestChunkScanner {
 
                 if (scan.processedChunks % PROGRESS_INTERVAL_CHUNKS == 0) {
                     scan.source.sendSuccess(
-                        () -> Component.translatable(
+                        new TranslatableComponent(
                             "command.eyesoficeandfire.nests.scan.progress",
                             scan.processedChunks,
                             scan.chunks.size(),
@@ -114,7 +114,7 @@ public final class NestChunkScanner {
             if (scan.processedChunks == scan.chunks.size()) {
                 iterator.remove();
                 scan.source.sendSuccess(
-                    () -> Component.translatable(
+                    new TranslatableComponent(
                         "command.eyesoficeandfire.nests.scan.complete",
                         scan.processedChunks,
                         scan.recordedHomes

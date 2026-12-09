@@ -1,7 +1,7 @@
 package io.github.lucianowayand.eyesoficeandfire;
 
 import io.github.lucianowayand.eyesoficeandfire.client.EyesOfIceAndFireConfigScreen;
-import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.ConfigGuiHandler;
 import net.minecraftforge.fml.ModLoadingContext;
 
 public final class EyesOfIceAndFireClient {
@@ -10,8 +10,8 @@ public final class EyesOfIceAndFireClient {
 
     public static void registerConfigScreen() {
         ModLoadingContext.get().registerExtensionPoint(
-            ConfigScreenHandler.ConfigScreenFactory.class,
-            () -> new ConfigScreenHandler.ConfigScreenFactory(
+            ConfigGuiHandler.ConfigGuiFactory.class,
+            () -> new ConfigGuiHandler.ConfigGuiFactory(
                 (minecraft, parent) -> new EyesOfIceAndFireConfigScreen(parent)
             )
         );
