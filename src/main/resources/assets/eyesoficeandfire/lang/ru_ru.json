@@ -3,5 +3,11 @@
   "item.eyesoficeandfire.eye_of_ice_dragon": "Глаз Ледяного Дракона",
   "item.eyesoficeandfire.eye_of_lightning_dragon": "Глаз Молниеносного Дракона",
   "itemGroup.eyesoficeandfire_tab": "Глаза Ice and Fire",
-  "chat.no_dragons_found": "Глаз не улетает. Драконов поблизости нет."
+  "chat.no_dragons_found": "Глаз не улетает. Драконов поблизости нет.",
+  "eyesoficeandfire.configuration.title": "Настройки Eyes of Ice and Fire",
+  "eyesoficeandfire.configuration.minimum_dragon_stage": "Минимальная стадия дракона",
+  "eyesoficeandfire.configuration.minimum_dragon_stage.value": "Стадия %s",
+  "eyesoficeandfire.configuration.minimum_dragon_stage.description": "Искать только драконов этой стадии и старше.",
+  "eyesoficeandfire.configuration.females_only": "Только самки",
+  "eyesoficeandfire.configuration.females_only.description": "Искать только самок драконов."
 }
