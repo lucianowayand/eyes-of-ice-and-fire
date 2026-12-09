@@ -10,6 +10,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 public final class ServerDragonLocator {
+    // Keep each query below the large-AABB early-outs used by some entity-query mixins.
+    private static final int QUERY_SLICE_HEIGHT_BLOCKS = 32;
+
     private ServerDragonLocator() {
     }
 
@@ -21,26 +24,29 @@ public final class ServerDragonLocator {
         int minimumDragonStage,
         boolean femalesOnly
     ) {
-        AABB searchArea = new AABB(
-            origin.getX() - radius, level.getMinBuildHeight(), origin.getZ() - radius,
-            origin.getX() + radius, level.getMaxBuildHeight(), origin.getZ() + radius
-        );
-
         EntityDragonBase nearest = null;
         double nearestDistance = Double.MAX_VALUE;
-        for (EntityDragonBase dragon : level.getEntitiesOfClass(EntityDragonBase.class, searchArea)) {
-            if (dragon.isModelDead()
-                || dragon.isTame()
-                || dragon.dragonType != type
-                || dragon.getDragonStage() < minimumDragonStage
-                || (femalesOnly && dragon.isMale())) {
-                continue;
-            }
+        int maxBuildHeight = level.getMaxBuildHeight();
+        for (int minY = level.getMinBuildHeight(); minY < maxBuildHeight; minY += QUERY_SLICE_HEIGHT_BLOCKS) {
+            int maxY = Math.min(minY + QUERY_SLICE_HEIGHT_BLOCKS, maxBuildHeight);
+            AABB searchArea = new AABB(
+                origin.getX() - radius, minY, origin.getZ() - radius,
+                origin.getX() + radius, maxY, origin.getZ() + radius
+            );
+            for (EntityDragonBase dragon : level.getEntitiesOfClass(EntityDragonBase.class, searchArea)) {
+                if (dragon.isModelDead()
+                    || dragon.isTame()
+                    || dragon.dragonType != type
+                    || dragon.getDragonStage() < minimumDragonStage
+                    || (femalesOnly && dragon.isMale())) {
+                    continue;
+                }
 
-            double distance = dragon.distanceToSqr(origin.getX(), origin.getY(), origin.getZ());
-            if (distance < nearestDistance) {
-                nearest = dragon;
-                nearestDistance = distance;
+                double distance = dragon.distanceToSqr(origin.getX(), origin.getY(), origin.getZ());
+                if (distance < nearestDistance) {
+                    nearest = dragon;
+                    nearestDistance = distance;
+                }
             }
         }
 

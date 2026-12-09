@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 public final class KnownDragonHomes extends SavedData {
-    private static final String DATA_NAME = "eyesoficeandfire_known_dragon_homes";
+    private static final String DATA_NAME = "eyesoficeandfire_data";
     private static final String HOMES_TAG = "homes";
 
     private final Map<String, Set<BlockPos>> homesByDragonType = new HashMap<>();
