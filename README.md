@@ -23,5 +23,8 @@ Equip the eye in your inventory.
 Right-click to use the eye and it will guide you towards the nearest dragon of the corresponding type within your render distance.
 Keep in mind, the eye may break upon use, so bring extras!
 
+### Configuration
+In the Forge Mods screen, click **Config** for Eyes of Ice and Fire and set **Minimum Dragon Stage** from 1 to 5. The eyes will only target living, untamed dragons at that stage or higher. Enable **Females Only** to exclude male dragons. The minimum stage defaults to 1, and **Females Only** is off by default. In multiplayer, the server's configuration applies.
+
 ### Contribution
 Feel free to fork the repository and submit pull requests. For major changes, please open an issue first to discuss what you would like to change.

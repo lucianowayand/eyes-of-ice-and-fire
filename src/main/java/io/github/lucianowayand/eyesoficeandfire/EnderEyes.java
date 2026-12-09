@@ -1,7 +1,7 @@
 package io.github.lucianowayand.eyesoficeandfire;
 
 import com.github.alexthe666.iceandfire.entity.DragonType;
-import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
+import io.github.lucianowayand.eyesoficeandfire.server.ServerDragonLocator;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -16,12 +16,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.List;
 
 public class EnderEyes extends Item {
     public EnderEyes(Properties properties, DragonType type) {
@@ -30,81 +28,49 @@ public class EnderEyes extends Item {
     }
     DragonType type;
 
+    private static final int SEARCH_RADIUS_BLOCKS = 576;
+
     @Override
     @ParametersAreNonnullByDefault
     public @NotNull InteractionResultHolder<ItemStack> use(Level levelIn, Player playerIn, InteractionHand handIn) {
         ItemStack itemstack = playerIn.getItemInHand(handIn);
 
-        EntityDragonBase dragonFound = getClosestDragon(levelIn, playerIn, type);
-        if (dragonFound == null) {
-            playerIn.displayClientMessage(Component.translatable("chat.no_dragons_found"), true);
+        if (!(levelIn instanceof ServerLevel serverLevel) || !(playerIn instanceof ServerPlayer serverPlayer)) {
+            return InteractionResultHolder.sidedSuccess(itemstack, levelIn.isClientSide());
+        }
+
+        BlockPos target = ServerDragonLocator.findNearestWildDragon(
+            serverLevel,
+            serverPlayer.blockPosition(),
+            type,
+            SEARCH_RADIUS_BLOCKS,
+            EyesOfIceAndFireConfig.MINIMUM_DRAGON_STAGE_VALUE.get(),
+            EyesOfIceAndFireConfig.FEMALES_ONLY.get()
+        );
+
+        if (target == null) {
+            serverPlayer.displayClientMessage(Component.translatable("chat.no_dragons_found"), true);
             return InteractionResultHolder.pass(itemstack);
-        } else {
-            playerIn.startUsingItem(handIn);
-            if (levelIn instanceof ServerLevel) {
-                BlockPos blockpos = new BlockPos(dragonFound.getHeadPosition().x, dragonFound.getHeadPosition().y, dragonFound.getHeadPosition().z);
-                EyeOfEnder eye_of_ender_entity = new EyeOfEnder(levelIn, playerIn.getX(), playerIn.getY(0.5D), playerIn.getZ());
-                eye_of_ender_entity.setItem(itemstack);
-                eye_of_ender_entity.signalTo(blockpos);
-
-                levelIn.addFreshEntity(eye_of_ender_entity);
-                if (playerIn instanceof ServerPlayer) {
-                    CriteriaTriggers.USED_ENDER_EYE.trigger((ServerPlayer) playerIn, blockpos);
-                }
-
-                levelIn.playSound(null, playerIn.blockPosition(), SoundEvents.ENDER_EYE_LAUNCH, SoundSource.NEUTRAL, 0.5F, 0.4F / (levelIn.getRandom().nextFloat() * 0.4F + 0.8F));
-                levelIn.levelEvent(null, 1003, playerIn.blockPosition(), 0);
-
-                if (!playerIn.isCreative()) {
-                    itemstack.shrink(1);
-                }
-
-                playerIn.awardStat(Stats.ITEM_USED.get(this));
-                playerIn.swing(handIn, true);
-                return InteractionResultHolder.success(itemstack);
-            }
-            return InteractionResultHolder.consume(itemstack);
-        }
-    }
-
-    private EntityDragonBase getClosestDragon(Level world, Player player, DragonType type) {
-        double x = player.getX();
-        double y = player.getY();
-        double z = player.getZ();
-
-        AABB box = new AABB(x-576,-64,z-576,x+576,y+320,z+576);
-        List<EntityDragonBase> listOfTargets = world.getEntitiesOfClass(EntityDragonBase.class, box);
-        //String s = "Identified " + listOfTargets.size() + " dragons.";
-        //player.displayClientMessage(Component.literal(s), false);
-
-        //List<LivingEntity> allEntities = world.getNearbyEntities(LivingEntity.class, TargetingConditions.DEFAULT, player, box);
-        //s = "Identified " + allEntities.size() + " total entities.";
-        //player.displayClientMessage(Component.literal(s), false);
-
-
-        float min = 0;
-        EntityDragonBase closest = null;
-        for (EntityDragonBase target : listOfTargets) {
-            if (!target.isModelDead() && !target.isTame() && target.dragonType == type) {
-                float distance = target.distanceTo(player);
-                if ((min == 0) || distance < min) {
-                    min = distance;
-                    closest = target;
-                    //s = "Found dragon, updating minimum distance";
-                    //player.displayClientMessage(Component.literal(s), false);
-                //} else if (distance >= min) {
-                    //s = "Found further dragon, ignoring";
-                    //player.displayClientMessage(Component.literal(s), false);
-                }
-            //} else if (target.isModelDead()) {
-                //s = "Found corpse, ignoring";
-                //player.displayClientMessage(Component.literal(s), false);
-            //} else if (target.isTame()) {
-                //s = "Found tamed dragon, ignoring";
-                //player.displayClientMessage(Component.literal(s), false);
-            }
         }
 
-        return closest;
+        serverPlayer.startUsingItem(handIn);
+
+        EyeOfEnder eyeOfEnder = new EyeOfEnder(serverLevel, serverPlayer.getX(), serverPlayer.getY(0.5D), serverPlayer.getZ());
+        eyeOfEnder.setItem(itemstack);
+        eyeOfEnder.signalTo(target);
+        serverLevel.addFreshEntity(eyeOfEnder);
+
+        CriteriaTriggers.USED_ENDER_EYE.trigger(serverPlayer, target);
+        serverLevel.playSound(null, serverPlayer.blockPosition(), SoundEvents.ENDER_EYE_LAUNCH, SoundSource.NEUTRAL,
+            0.5F, 0.4F / (serverLevel.getRandom().nextFloat() * 0.4F + 0.8F));
+        serverLevel.levelEvent(null, 1003, serverPlayer.blockPosition(), 0);
+
+        if (!serverPlayer.isCreative()) {
+            itemstack.shrink(1);
+        }
+
+        serverPlayer.awardStat(Stats.ITEM_USED.get(this));
+        serverPlayer.swing(handIn, true);
+        return InteractionResultHolder.success(itemstack);
     }
 }
