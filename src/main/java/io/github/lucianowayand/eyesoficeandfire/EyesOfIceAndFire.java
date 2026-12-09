@@ -1,6 +1,8 @@
 package io.github.lucianowayand.eyesoficeandfire;
 
 import io.github.lucianowayand.eyesoficeandfire.registry.EyesOfIceAndFireItemsInit;
+import io.github.lucianowayand.eyesoficeandfire.server.NestCommands;
+import io.github.lucianowayand.eyesoficeandfire.server.NestChunkScanner;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -21,5 +23,8 @@ public class EyesOfIceAndFire {
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> EyesOfIceAndFireClient::registerConfigScreen);
         EyesOfIceAndFireItemsInit.register(bus);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.addListener(NestCommands::register);
+        MinecraftForge.EVENT_BUS.addListener(NestChunkScanner::onServerTick);
+        MinecraftForge.EVENT_BUS.addListener(NestChunkScanner::onServerStopping);
     }
 }

@@ -11,6 +11,8 @@ import net.minecraft.network.chat.Component;
 public final class EyesOfIceAndFireConfigScreen extends Screen {
     private final Screen parent;
     private int selectedStage;
+    private int nestRumorRadius;
+    private int nestScanMaxRadius;
     private boolean femalesOnly;
     private OptionsList optionsList;
 
@@ -18,6 +20,8 @@ public final class EyesOfIceAndFireConfigScreen extends Screen {
         super(Component.translatable("eyesoficeandfire.configuration.title"));
         this.parent = parent;
         this.selectedStage = EyesOfIceAndFireConfig.MINIMUM_DRAGON_STAGE_VALUE.get();
+        this.nestRumorRadius = EyesOfIceAndFireConfig.NEST_RUMOR_RADIUS.get();
+        this.nestScanMaxRadius = EyesOfIceAndFireConfig.NEST_SCAN_MAX_RADIUS.get();
         this.femalesOnly = EyesOfIceAndFireConfig.FEMALES_ONLY.get();
     }
 
@@ -42,6 +46,36 @@ public final class EyesOfIceAndFireConfigScreen extends Screen {
             value -> this.selectedStage = value
         );
         this.optionsList.addBig(minimumStageOption);
+        OptionInstance<Integer> nestRumorRadiusOption = new OptionInstance<>(
+            "eyesoficeandfire.configuration.nest_rumor_radius",
+            OptionInstance.cachedConstantTooltip(
+                Component.translatable("eyesoficeandfire.configuration.nest_rumor_radius.description")
+            ),
+            (name, value) -> Component.translatable(
+                "options.generic_value",
+                name,
+                Component.translatable("eyesoficeandfire.configuration.nest_rumor_radius.value", value)
+            ),
+            new OptionInstance.IntRange(0, EyesOfIceAndFireConfig.MAXIMUM_NEST_RUMOR_RADIUS_BLOCKS),
+            this.nestRumorRadius,
+            value -> this.nestRumorRadius = value
+        );
+        this.optionsList.addBig(nestRumorRadiusOption);
+        OptionInstance<Integer> nestScanMaxRadiusOption = new OptionInstance<>(
+            "eyesoficeandfire.configuration.nest_scan_max_radius",
+            OptionInstance.cachedConstantTooltip(
+                Component.translatable("eyesoficeandfire.configuration.nest_scan_max_radius.description")
+            ),
+            (name, value) -> Component.translatable(
+                "options.generic_value",
+                name,
+                Component.translatable("eyesoficeandfire.configuration.nest_scan_max_radius.value", value)
+            ),
+            new OptionInstance.IntRange(1, EyesOfIceAndFireConfig.MAXIMUM_NEST_SCAN_RADIUS_BLOCKS),
+            this.nestScanMaxRadius,
+            value -> this.nestScanMaxRadius = value
+        );
+        this.optionsList.addBig(nestScanMaxRadiusOption);
         OptionInstance<Boolean> femalesOnlyOption = OptionInstance.createBoolean(
             "eyesoficeandfire.configuration.females_only",
             OptionInstance.cachedConstantTooltip(
@@ -73,6 +107,8 @@ public final class EyesOfIceAndFireConfigScreen extends Screen {
 
     private void saveAndClose() {
         EyesOfIceAndFireConfig.MINIMUM_DRAGON_STAGE_VALUE.set(this.selectedStage);
+        EyesOfIceAndFireConfig.NEST_RUMOR_RADIUS.set(this.nestRumorRadius);
+        EyesOfIceAndFireConfig.NEST_SCAN_MAX_RADIUS.set(this.nestScanMaxRadius);
         EyesOfIceAndFireConfig.FEMALES_ONLY.set(this.femalesOnly);
         EyesOfIceAndFireConfig.SPEC.save();
         this.minecraft.setScreen(this.parent);

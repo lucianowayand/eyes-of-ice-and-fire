@@ -26,5 +26,10 @@ Keep in mind, the eye may break upon use, so bring extras!
 ### Configuration
 In the Forge Mods screen, click **Config** for Eyes of Ice and Fire and set **Minimum Dragon Stage** from 1 to 5. The eyes will only target living, untamed dragons at that stage or higher. Enable **Females Only** to exclude male dragons. The minimum stage defaults to 1, and **Females Only** is off by default. In multiplayer, the server's configuration applies.
 
+### Discovering Dragon Homes
+Operators can run `/eiof find-nests [radius]` to scan nearby chunks for living, wild dragons and remember their home positions. Scanning generates any missing terrain permanently, so use a modest radius. The default radius is 256 blocks and the configured maximum is 1000 blocks. Use `/eiof cancel-nest-scan` to stop an active scan.
+
+Run `/eiof nests [radius]` to list remembered homes nearby; it shows up to 20 results. Homes are learned only when a living, wild dragon is found, so no result does not mean there is no nest. When an eye cannot find an eligible dragon but knows of a nearby home, it gives a directional rumor instead.
+
 ### Contribution
 Feel free to fork the repository and submit pull requests. For major changes, please open an issue first to discuss what you would like to change.
