@@ -1,0 +1,80 @@
+package io.github.lucianowayand.eyesoficeandfire.client;
+
+import io.github.lucianowayand.eyesoficeandfire.EyesOfIceAndFireConfig;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.OptionsList;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.network.chat.Component;
+
+public final class EyesOfIceAndFireConfigScreen extends Screen {
+    private final Screen parent;
+    private int selectedStage;
+    private boolean femalesOnly;
+    private OptionsList optionsList;
+
+    public EyesOfIceAndFireConfigScreen(Screen parent) {
+        super(Component.translatable("eyesoficeandfire.configuration.title"));
+        this.parent = parent;
+        this.selectedStage = EyesOfIceAndFireConfig.MINIMUM_DRAGON_STAGE_VALUE.get();
+        this.femalesOnly = EyesOfIceAndFireConfig.FEMALES_ONLY.get();
+    }
+
+    @Override
+    protected void init() {
+        this.optionsList = new OptionsList(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
+        OptionInstance<Integer> minimumStageOption = new OptionInstance<>(
+            "eyesoficeandfire.configuration.minimum_dragon_stage",
+            OptionInstance.cachedConstantTooltip(
+                Component.translatable("eyesoficeandfire.configuration.minimum_dragon_stage.description")
+            ),
+            (name, value) -> Component.translatable(
+                "options.generic_value",
+                name,
+                Component.translatable("eyesoficeandfire.configuration.minimum_dragon_stage.value", value)
+            ),
+            new OptionInstance.IntRange(
+                EyesOfIceAndFireConfig.MINIMUM_DRAGON_STAGE,
+                EyesOfIceAndFireConfig.MAXIMUM_DRAGON_STAGE
+            ),
+            this.selectedStage,
+            value -> this.selectedStage = value
+        );
+        this.optionsList.addBig(minimumStageOption);
+        OptionInstance<Boolean> femalesOnlyOption = OptionInstance.createBoolean(
+            "eyesoficeandfire.configuration.females_only",
+            OptionInstance.cachedConstantTooltip(
+                Component.translatable("eyesoficeandfire.configuration.females_only.description")
+            ),
+            this.femalesOnly,
+            value -> this.femalesOnly = value
+        );
+        this.optionsList.addBig(femalesOnlyOption);
+        this.addWidget(this.optionsList);
+
+        this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.saveAndClose())
+            .bounds(this.width / 2 - 100, this.height - 27, 200, 20)
+            .build());
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        this.optionsList.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.setScreen(this.parent);
+    }
+
+    private void saveAndClose() {
+        EyesOfIceAndFireConfig.MINIMUM_DRAGON_STAGE_VALUE.set(this.selectedStage);
+        EyesOfIceAndFireConfig.FEMALES_ONLY.set(this.femalesOnly);
+        EyesOfIceAndFireConfig.SPEC.save();
+        this.minecraft.setScreen(this.parent);
+    }
+}
