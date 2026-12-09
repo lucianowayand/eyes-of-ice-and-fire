@@ -37,7 +37,7 @@ public final class NestCommands {
                 )
                 .executes(context -> showNearbyHomesAt(
                     context.getSource(),
-                    BlockPos.containing(context.getSource().getPosition()),
+                    new BlockPos(context.getSource().getPosition()),
                     IntegerArgumentType.getInteger(context, "radius")
                 ))));
 
@@ -62,7 +62,7 @@ public final class NestCommands {
     }
 
     private static int showNearbyHomes(CommandSourceStack source, int radius) {
-        return showNearbyHomesAt(source, BlockPos.containing(source.getPosition()), radius);
+        return showNearbyHomesAt(source, new BlockPos(source.getPosition()), radius);
     }
 
     static int showNearbyHomesAt(CommandSourceStack source, BlockPos origin, int radius) {
@@ -75,7 +75,7 @@ public final class NestCommands {
 
         int displayedCount = Math.min(homes.size(), MAXIMUM_DISPLAYED_HOMES);
         source.sendSuccess(
-            () -> Component.translatable(
+            Component.translatable(
                 "command.eyesoficeandfire.nests.header",
                 homes.size(),
                 radius,
@@ -88,7 +88,7 @@ public final class NestCommands {
             KnownDragonHomes.KnownHome home = homes.get(i);
             BlockPos position = home.position();
             source.sendSuccess(
-                () -> Component.translatable(
+                Component.translatable(
                     "command.eyesoficeandfire.nests.entry",
                     Component.literal(home.dragonType()),
                     clickableCoordinates(position),

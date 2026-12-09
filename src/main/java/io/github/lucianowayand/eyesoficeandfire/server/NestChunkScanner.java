@@ -45,12 +45,12 @@ public final class NestChunkScanner {
             return 0;
         }
 
-        BlockPos origin = BlockPos.containing(source.getPosition());
+        BlockPos origin = new BlockPos(source.getPosition());
         List<ChunkPos> chunks = chunksInRadius(origin, radius);
         Scan scan = new Scan(source, origin, radius, chunks);
         ACTIVE_SCANS.put(level, scan);
         source.sendSuccess(
-            () -> Component.translatable(
+            Component.translatable(
                 "command.eyesoficeandfire.nests.scan.started",
                 chunks.size(),
                 radius
@@ -67,7 +67,7 @@ public final class NestChunkScanner {
             return 0;
         }
         source.sendSuccess(
-            () -> Component.translatable(
+            Component.translatable(
                 "command.eyesoficeandfire.nests.scan.cancelled",
                 scan.processedChunks,
                 scan.chunks.size()
@@ -100,7 +100,7 @@ public final class NestChunkScanner {
 
                 if (scan.processedChunks % PROGRESS_INTERVAL_CHUNKS == 0) {
                     scan.source.sendSuccess(
-                        () -> Component.translatable(
+                        Component.translatable(
                             "command.eyesoficeandfire.nests.scan.progress",
                             scan.processedChunks,
                             scan.chunks.size(),
@@ -114,7 +114,7 @@ public final class NestChunkScanner {
             if (scan.processedChunks == scan.chunks.size()) {
                 iterator.remove();
                 scan.source.sendSuccess(
-                    () -> Component.translatable(
+                    Component.translatable(
                         "command.eyesoficeandfire.nests.scan.complete",
                         scan.processedChunks,
                         scan.recordedHomes

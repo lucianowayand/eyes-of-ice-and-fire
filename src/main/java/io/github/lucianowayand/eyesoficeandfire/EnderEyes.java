@@ -84,7 +84,7 @@ public class EnderEyes extends Item {
             knownHomes.remember(type, dragon.homePos.getPosition());
         }
 
-        BlockPos target = BlockPos.containing(dragon.getHeadPosition());
+        BlockPos target = new BlockPos(dragon.getHeadPosition());
         serverPlayer.startUsingItem(handIn);
 
         EyeOfEnder eyeOfEnder = new EyeOfEnder(serverLevel, serverPlayer.getX(), serverPlayer.getY(0.5D), serverPlayer.getZ());

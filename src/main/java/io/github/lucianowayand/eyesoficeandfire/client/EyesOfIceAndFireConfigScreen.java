@@ -1,12 +1,12 @@
 package io.github.lucianowayand.eyesoficeandfire.client;
 
 import io.github.lucianowayand.eyesoficeandfire.EyesOfIceAndFireConfig;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 public final class EyesOfIceAndFireConfigScreen extends Screen {
     private final Screen parent;
@@ -87,17 +87,22 @@ public final class EyesOfIceAndFireConfigScreen extends Screen {
         this.optionsList.addBig(femalesOnlyOption);
         this.addWidget(this.optionsList);
 
-        this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.saveAndClose())
-            .bounds(this.width / 2 - 100, this.height - 27, 200, 20)
-            .build());
+        this.addRenderableWidget(new Button(
+            this.width / 2 - 100,
+            this.height - 27,
+            200,
+            20,
+            Component.translatable("gui.done"),
+            button -> this.saveAndClose()
+        ));
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
-        this.optionsList.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.optionsList.render(poseStack, mouseX, mouseY, partialTick);
+        this.font.draw(poseStack, this.title, this.width / 2.0F - this.font.width(this.title) / 2.0F, 20, 0xFFFFFF);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
