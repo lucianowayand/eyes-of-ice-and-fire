@@ -13,7 +13,7 @@ public final class ServerDragonLocator {
     private ServerDragonLocator() {
     }
 
-    public static BlockPos findNearestWildDragon(
+    public static EntityDragonBase findNearestWildDragon(
         ServerLevel level,
         BlockPos origin,
         DragonType type,
@@ -22,8 +22,8 @@ public final class ServerDragonLocator {
         boolean femalesOnly
     ) {
         AABB searchArea = new AABB(
-            origin.getX() - radius, -64, origin.getZ() - radius,
-            origin.getX() + radius, origin.getY() + 320, origin.getZ() + radius
+            origin.getX() - radius, level.getMinBuildHeight(), origin.getZ() - radius,
+            origin.getX() + radius, level.getMaxBuildHeight(), origin.getZ() + radius
         );
 
         EntityDragonBase nearest = null;
@@ -44,6 +44,6 @@ public final class ServerDragonLocator {
             }
         }
 
-        return nearest == null ? null : BlockPos.containing(nearest.getHeadPosition());
+        return nearest;
     }
 }
